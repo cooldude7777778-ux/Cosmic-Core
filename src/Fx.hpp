@@ -15,7 +15,7 @@ namespace fx {
     constexpr float kPi = 3.14159265358979f;
 
     inline float clamp01(float v) { return std::max(0.f, std::min(1.f, v)); }
-    inline float clampf(float v, float lo, float hi) { return std::max(lo, std::min(hi, v)); }
+
     inline float lerpf(float a, float b, float t) { return a + (b - a) * t; }
     inline CCPoint lerpP(CCPoint a, CCPoint b, float t) { return ccp(lerpf(a.x, b.x, t), lerpf(a.y, b.y, t)); }
 
