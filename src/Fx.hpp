@@ -3,7 +3,6 @@
 // Small helpers shared by the overlay and the drone: easing, colors, procedural shapes.
 
 #include <Geode/Geode.hpp>
-#include <Geode/ui/SceneManager.hpp>
 #include <algorithm>
 #include <cmath>
 #include <random>
