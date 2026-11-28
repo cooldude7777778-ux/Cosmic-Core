@@ -93,7 +93,7 @@ class $modify(CosmicPlayLayer, PlayLayer) {
         bool realDeath = false;    // we are calling the original destroyPlayer ourselves
     };
 
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
         cosmic::flags().freeze = false;
         // "Show Hitboxes": the game reads this variable while the level is being set up
         if (cosmic::flags().hitboxes) {
