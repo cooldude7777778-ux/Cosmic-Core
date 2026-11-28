@@ -1,0 +1,13 @@
+{
+	"geode": "v6.0.0",
+	"gd": {
+		"android": "2.2091",
+		"win": "2.2091"
+	},
+	"id": "yourname.cosmic-core",
+	"name": "Cosmic Core",
+	"version": "v1.0.0",
+	"developer": "YourName",
+	"description": "A galactic mod menu. Drag the orb, tap it, and the cosmos opens: Show Hitboxes, Suicide and Drone Death.",
+	"tags": ["utility", "customization"]
+}
