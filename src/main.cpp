@@ -3,19 +3,25 @@
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 
+#if __has_include(<Geode/ui/SceneManager.hpp>)
+#include <Geode/ui/SceneManager.hpp>
+#define COSMIC_SCENE_MANAGER 1
+#elif __has_include(<Geode/utils/SceneManager.hpp>)
+#include <Geode/utils/SceneManager.hpp>
+#define COSMIC_SCENE_MANAGER 1
+#elif __has_include(<Geode/loader/SceneManager.hpp>)
+#include <Geode/loader/SceneManager.hpp>
+#define COSMIC_SCENE_MANAGER 1
+#endif
+
 #include "Common.hpp"
 #include "Drone.hpp"
 #include "Overlay.hpp"
 
 using namespace geode::prelude;
 
-// =====================================================================================
-//  shared helpers (declared in Common.hpp)
-// =====================================================================================
-
 namespace cosmic {
 
-    // The vanilla game variable that makes the game draw its real collision boxes.
     static constexpr char const* kHitboxVar = "0166";
 
     void loadFlags() {
@@ -45,36 +51,31 @@ namespace cosmic {
 
 }  // namespace cosmic
 
-// =====================================================================================
-//  Main menu: create the persistent overlay once
-// =====================================================================================
-
 class $modify(CosmicMenuLayer, MenuLayer) {
     bool init() {
         if (!MenuLayer::init()) return false;
 
-        static bool created = false;
-        if (!created) {
-            created = true;
+        static CosmicOverlay* overlay = nullptr;
+        if (!overlay) {
             cosmic::loadFlags();
-
-            if (auto overlay = CosmicOverlay::create()) {
-                // keeps the overlay alive and re-attaches it to every new scene
+            overlay = CosmicOverlay::create();
+            if (overlay) {
+                overlay->retain();
+#ifdef COSMIC_SCENE_MANAGER
                 SceneManager::get()->keepAcrossScenes(overlay);
-                if (!overlay->getParent()) {
-                    if (auto scene = CCDirector::sharedDirector()->getRunningScene()) {
-                        scene->addChild(overlay, 10000);
-                    }
-                }
+#endif
             }
         }
+
+#ifndef COSMIC_SCENE_MANAGER
+        if (overlay) {
+            if (overlay->getParent()) overlay->removeFromParentAndCleanup(false);
+            this->addChild(overlay, 10000);
+        }
+#endif
         return true;
     }
 };
-
-// =====================================================================================
-//  Freeze: while the drone is on its way, the level stands still
-// =====================================================================================
 
 class $modify(CosmicBaseLayer, GJBaseGameLayer) {
     void update(float dt) {
@@ -83,19 +84,14 @@ class $modify(CosmicBaseLayer, GJBaseGameLayer) {
     }
 };
 
-// =====================================================================================
-//  Gameplay features
-// =====================================================================================
-
 class $modify(CosmicPlayLayer, PlayLayer) {
     struct Fields {
-        bool droneActive = false;  // a drone death is in progress (until the next reset)
-        bool realDeath = false;    // we are calling the original destroyPlayer ourselves
+        bool droneActive = false;
+        bool realDeath = false;
     };
 
     bool init(GJGameLevel* level, bool dontCreateObjects) {
         cosmic::flags().freeze = false;
-        // "Show Hitboxes": the game reads this variable while the level is being set up
         if (cosmic::flags().hitboxes) {
             GameManager::get()->setGameVariable("0166", true);
         }
@@ -113,7 +109,6 @@ class $modify(CosmicPlayLayer, PlayLayer) {
         PlayLayer::onQuit();
     }
 
-    // "Suicide": die the instant an attempt starts, over and over
     void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
 
@@ -123,7 +118,6 @@ class $modify(CosmicPlayLayer, PlayLayer) {
         this->destroyPlayer(m_player1, nullptr);
     }
 
-    // "Drone Death": hold the death, let a drone fly in, and only die when it hits
     void destroyPlayer(PlayerObject* player, GameObject* object) {
         auto& fl = cosmic::flags();
         if (!fl.drone || m_fields->realDeath || m_fields->droneActive || !player || player->m_isDead) {
@@ -134,7 +128,6 @@ class $modify(CosmicPlayLayer, PlayLayer) {
         m_fields->droneActive = true;
         fl.freeze = true;
 
-        // where is the icon on screen, and how big is one level unit?
         auto* parent = player->getParent();
         CCPoint local = player->getPosition();
         CCPoint worldA = parent->convertToWorldSpace(local);
@@ -143,7 +136,7 @@ class $modify(CosmicPlayLayer, PlayLayer) {
         CCPoint target = this->convertToNodeSpace(worldA);
 
         auto drone = DroneNode::create(target, unit);
-        if (!drone) {  // should never happen, but never leave the player frozen
+        if (!drone) {
             fl.freeze = false;
             PlayLayer::destroyPlayer(player, object);
             return;
