@@ -99,7 +99,7 @@ class $modify(CosmicPlayLayer, PlayLayer) {
         if (cosmic::flags().hitboxes) {
             GameManager::get()->setGameVariable("0166", true);
         }
-        return PlayLayer::init(level, useReplay, dontCreateObjects);
+        return PlayLayer::init(level, dontCreateObjects);
     }
 
     void resetLevel() {
