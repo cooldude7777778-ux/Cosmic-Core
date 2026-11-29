@@ -6,8 +6,11 @@
 	},
 	"id": "wipexxx.cosmic-core",
 	"name": "Cosmic Core",
-	"version": "v1.0.0",
+	"version": "v1.0.1",
 	"developer": "wipexxx",
-	"description": "A galactic mod menu. Drag the orb, tap it, and the cosmos opens: Show Hitboxes, Suicide and Drone Death.",
-	"tags": ["utility", "customization"]
+	"description": "A galactic mod menu: Suicide and Drone Death.",
+	"tags": ["utility", "customization"],
+	"resources": {
+		"files": ["resources/*.wav"]
+	}
 }
